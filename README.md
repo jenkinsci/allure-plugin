@@ -65,8 +65,8 @@ Other installation choices are available in the same tool configuration:
 
 Existing Allure 2 tool records and jobs using the released Allure 3-from-`PATH` option remain
 compatible. The legacy Allure 3 tool is no longer offered for new configuration. Alpine and other
-musl-based agents should use a locally installed Allure commandline because official Node.js
-binaries target glibc.
+musl-based agents should use a locally installed Allure commandline because the plugin-managed
+Linux runtime supports glibc-based agents only.
 
 ### Advanced Threshold Policies
 

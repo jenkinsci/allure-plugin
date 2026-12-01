@@ -63,7 +63,7 @@ jobs:
           cache: maven
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           package-manager-cache: false
       - name: Download plugin hpi
         uses: actions/download-artifact@v8
@@ -124,7 +124,7 @@ jobs:
           cache: maven
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           package-manager-cache: false
       - name: Download plugin hpi
         uses: actions/download-artifact@v8

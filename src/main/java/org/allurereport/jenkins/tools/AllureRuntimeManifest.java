@@ -24,9 +24,9 @@ import java.util.regex.Pattern;
 public final class AllureRuntimeManifest {
 
     public static final int UNKNOWN_MAJOR_VERSION = 0;
-    public static final String RECOMMENDED_ALLURE_2_VERSION = "2.46.0";
+    public static final String RECOMMENDED_ALLURE_2_VERSION = "2.46.2";
     public static final String RECOMMENDED_ALLURE_VERSION = "3.33.0";
-    public static final String RECOMMENDED_NODE_VERSION = "24.14.1";
+    public static final String RECOMMENDED_NODE_VERSION = "26.14.0";
 
     private static final String RUNTIME_REVISION = "1";
     private static final Pattern FIRST_NUMBER = Pattern.compile("(\\d+)");

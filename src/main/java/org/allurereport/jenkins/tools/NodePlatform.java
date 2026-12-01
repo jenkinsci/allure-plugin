@@ -28,38 +28,38 @@ enum NodePlatform {
 
     LINUX_X64(
             "linux-x64",
-            "ace9fa104992ed0829642629c46ca7bd7fd6e76278cb96c958c4b387d29658ea",
-            56_320_534L,
+            "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c",
+            63_855_950L,
             false
     ),
     LINUX_ARM64(
             "linux-arm64",
-            "734ff04fa7f8ed2e8a78d40cacf5ac3fc4515dac2858757cbab313eb483ba8a2",
-            56_098_426L,
+            "206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7",
+            63_136_600L,
             false
     ),
     DARWIN_X64(
             "darwin-x64",
-            "2526230ad7d922be82d4fdb1e7ee1e84303e133e3b4b0ec4c2897ab31de0253d",
-            52_370_789L,
+            "beb83702da2b17cef03a9b714ece776ccdc4cc424c21d6403e4f5d12d9a74ce8",
+            59_814_130L,
             false
     ),
     DARWIN_ARM64(
             "darwin-arm64",
-            "25495ff85bd89e2d8a24d88566d7e2f827c6b0d3d872b2cebf75371f93fcb1fe",
-            51_193_489L,
+            "1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe",
+            58_318_372L,
             false
     ),
     WINDOWS_X64(
             "win-x64",
-            "6e50ce5498c0cebc20fd39ab3ff5df836ed2f8a31aa093cecad8497cff126d70",
-            36_358_527L,
+            "3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c",
+            41_097_160L,
             true
     ),
     WINDOWS_ARM64(
             "win-arm64",
-            "a7b7c68490e4a8cde1921fe5a0cfb3001d53f9c839e416903e4f28e727b62f60",
-            32_730_793L,
+            "0ac064b041fe012ca8f95ee97f021f1d9538bb01b891d069a26a1874d1a17c20",
+            36_824_372L,
             true
     );
 
