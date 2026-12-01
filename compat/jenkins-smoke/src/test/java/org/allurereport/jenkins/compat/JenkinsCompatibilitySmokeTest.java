@@ -52,7 +52,6 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -86,31 +85,21 @@ class JenkinsCompatibilitySmokeTest {
     private static final Duration SMOKE_CHECK_TIMEOUT = Duration.ofMinutes(10);
     private static final long POLL_DELAY_MS = 5_000L;
 
-    private static final List<String> REQUIRED_PLUGINS_WITHOUT_MATRIX = List.of(
-            "bouncycastle-api:2.30.1.84-291.v9f17b_21896e2",
-            "commons-lang3-api:3.20.0-109.ve43756e2d2b_4",
-            "jackson2-api:2.22.2-445.vdc613f1d8012",
-            "display-url-api:2.217.va_6b_de84cc74b_"
+    private static final List<String> SCENARIO_PLUGINS_WITH_MATRIX = List.of(
+            "matrix-project:905.vcc6831e8760a_",
+            "workflow-basic-steps:1098.v808b_fd7f8cf4",
+            "workflow-cps:4370.v49a_6937566b_6",
+            "workflow-durable-task-step:1479.v56e587f413a_7",
+            "workflow-job:1571.1580.v18e46842c125",
+            "workflow-step-api:724.v538c2362b_dfb_",
+            "script-security:1412.v7737b_3405f86",
+            "structs:362.va_b_695ef4fdf9"
     );
 
-    private static final List<String> REQUIRED_PLUGINS_WITH_MATRIX = Stream.concat(
-            REQUIRED_PLUGINS_WITHOUT_MATRIX.stream(),
-            Stream.of(
-                    "matrix-project:905.vcc6831e8760a_",
-                    "workflow-basic-steps:1098.v808b_fd7f8cf4",
-                    "workflow-cps:4370.v49a_6937566b_6",
-                    "workflow-durable-task-step:1479.v56e587f413a_7",
-                    "workflow-job:1571.1580.v18e46842c125",
-                    "workflow-step-api:724.v538c2362b_dfb_",
-                    "script-security:1412.v7737b_3405f86",
-                    "structs:362.va_b_695ef4fdf9"
-            )
-    ).toList();
-
     private static final TestHarness TEST_HARNESS =
-            createTestHarness(WITH_MATRIX_PROFILE, REQUIRED_PLUGINS_WITH_MATRIX);
+            createTestHarness(WITH_MATRIX_PROFILE, SCENARIO_PLUGINS_WITH_MATRIX);
     private static final TestHarness WITHOUT_MATRIX_TEST_HARNESS =
-            createTestHarness(WITHOUT_MATRIX_PROFILE, REQUIRED_PLUGINS_WITHOUT_MATRIX);
+            createTestHarness(WITHOUT_MATRIX_PROFILE, List.of());
 
     @Container
     private static final GenericContainer<?> JENKINS = TEST_HARNESS.createContainer();
@@ -451,7 +440,7 @@ class JenkinsCompatibilitySmokeTest {
         return new HttpTextResponse(response.statusCode(), response.body());
     }
 
-    private static TestHarness createTestHarness(final String profile, final List<String> requiredPlugins) {
+    private static TestHarness createTestHarness(final String profile, final List<String> scenarioPlugins) {
         try {
             final Configuration config = Configuration.fromSystemProperties();
             Files.createDirectories(config.artifactRoot());
@@ -465,7 +454,7 @@ class JenkinsCompatibilitySmokeTest {
             final String allureCliVersion = resolveAllureCliVersion(config.rootDir());
             final Path pluginsTxt = writeTextFile(
                     generatedDir.resolve("plugins.txt"),
-                    buildPluginsFile(requiredPlugins)
+                    PluginDependencies.pluginsFile(pluginArtifact, scenarioPlugins)
             );
             final Path initGroovy = writeTextFile(generatedDir.resolve(JENKINS_INIT_FILE), buildInitScript());
             final ImageFromDockerfile image =
@@ -548,11 +537,6 @@ class JenkinsCompatibilitySmokeTest {
         }
 
         throw new IllegalStateException("Unable to resolve allure2.recommended.version from root pom.xml");
-    }
-
-    private static String buildPluginsFile(final List<String> requiredPlugins) {
-        return requiredPlugins.stream().collect(Collectors.joining(System.lineSeparator()))
-                + System.lineSeparator();
     }
 
     private static String buildInitScript() {
