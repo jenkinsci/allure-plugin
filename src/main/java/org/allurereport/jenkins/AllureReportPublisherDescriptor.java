@@ -56,13 +56,15 @@ import java.util.stream.Collectors;
 
 @Extension
 @Symbol("allure")
+// The extra type is a stateless monitor needed to load legacy XML.
+@SuppressWarnings("ClassDataAbstractionCoupling")
 public class AllureReportPublisherDescriptor extends BuildStepDescriptor<Publisher> {
 
     private static final String PROPERTIES = "properties";
     private static final String REPORT_STORAGE = "reportStorage";
     private static final String NEWLINE = "\n";
     private static final int SINGLE_INSTALLATION = 1;
-    private final Object quickSetupLock = new Object();
+    private final transient QuickSetupMonitor quickSetupLock = new QuickSetupMonitor();
     private List<PropertyConfig> properties;
     private ReportStorage reportStorage;
 
@@ -275,5 +277,11 @@ public class AllureReportPublisherDescriptor extends BuildStepDescriptor<Publish
 
     public String getRecommendedVersion() {
         return AllureRuntimeManifest.RECOMMENDED_ALLURE_VERSION;
+    }
+
+    /**
+     * Concrete type for the empty monitor element in legacy global configuration.
+     */
+    private static final class QuickSetupMonitor {
     }
 }
