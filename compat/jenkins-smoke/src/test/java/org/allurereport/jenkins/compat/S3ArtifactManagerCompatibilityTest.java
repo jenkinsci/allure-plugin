@@ -50,7 +50,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -104,11 +103,7 @@ class S3ArtifactManagerCompatibilityTest {
     private static final Duration REPORT_LATENCY_BUDGET = Duration.ofSeconds(10);
     private static final long POLL_DELAY_MILLIS = 2_000L;
 
-    private static final List<String> REQUIRED_PLUGINS = List.of(
-            "bouncycastle-api:2.30.1.84-291.v9f17b_21896e2",
-            "commons-lang3-api:3.20.0-109.ve43756e2d2b_4",
-            "jackson2-api:2.22.2-445.vdc613f1d8012",
-            "display-url-api:2.217.va_6b_de84cc74b_",
+    private static final List<String> SCENARIO_PLUGINS = List.of(
             "workflow-step-api:724.v538c2362b_dfb_",
             "script-security:1412.v7737b_3405f86",
             "structs:362.va_b_695ef4fdf9",
@@ -435,8 +430,7 @@ class S3ArtifactManagerCompatibilityTest {
         final String allureCliVersion = resolveAllureCliVersion(config.rootDir());
         final Path pluginsTxt = writeTextFile(
                 generatedDir.resolve("plugins.txt"),
-                REQUIRED_PLUGINS.stream().collect(Collectors.joining(System.lineSeparator()))
-                        + System.lineSeparator()
+                PluginDependencies.pluginsFile(pluginArtifact, SCENARIO_PLUGINS)
         );
         final Path initGroovy = writeTextFile(generatedDir.resolve(JENKINS_INIT_FILE), buildInitScript());
         final ImageFromDockerfile image = createJenkinsImage(

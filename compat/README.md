@@ -11,6 +11,15 @@ The suite starts a real Jenkins controller in Docker with Testcontainers, instal
 - Matrix build aggregation when `matrix-project` is installed
 - Remote report browsing through `artifact-manager-s3` backed by Silo, with Toxiproxy enforcing a slow download link
 
+Both harnesses generate `plugins.txt` from the built HPI's `Plugin-Dependencies`
+manifest attribute, using its declared versions for mandatory dependencies.
+Optional dependencies are installed only when explicitly selected by the scenario,
+so the minimal Freestyle scenario continues to run without Matrix Project.
+Pipeline, Matrix, and S3 scenario plugins retain their explicit versions;
+`jenkins-plugin-cli --latest=false` resolves their transitive dependencies.
+BOM updates therefore do not require copying mandatory dependency versions into
+the test fixtures.
+
 The harness stages Allure results, Surefire reports, Jenkins logs, console output, and report HTML under `compat-artifacts/` while it runs. GitHub Actions wraps the suite with Allure 3 and uploads a single `compat-<version>.zip` dump instead of that raw directory. The dump preserves the Allure results and their evidence attachments.
 
 Shared diagnostics are stored as global attachments: the Jenkins controller log, Jenkins initialization and setup scripts, the plugin list, and Maven stdout and stderr. Job-specific Groovy checks, JSON responses, console logs, and report pages remain attached to the test that produced them. Surefire reports stay in the local staging directory and are not duplicated in the dump.
