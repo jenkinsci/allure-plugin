@@ -17,11 +17,18 @@ package org.allurereport.jenkins;
 
 import hudson.tools.InstallSourceProperty;
 import hudson.util.FormValidation;
+import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
+import org.allurereport.jenkins.config.PropertyConfig;
 import org.allurereport.jenkins.tools.AllureCommandlineInstallation;
 import org.allurereport.jenkins.tools.AllureManagedInstaller;
 import org.junit.Rule;
 import org.junit.Test;
 import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.recipes.LocalData;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.allurereport.jenkins.config.ReportStorage.ARTIFACT_MANAGER;
 import static org.allurereport.jenkins.config.ReportStorage.LOCAL_ON_CONTROLLER;
@@ -32,6 +39,9 @@ public class AllureReportPublisherDescriptorTest {
     private static final String FIRST = "First";
     private static final String SECOND = "Second";
     private static final String DEFAULT = "Default";
+    private static final String ALLURE = "Allure";
+    private static final String XML_CONTENT_TYPE = "application/xml";
+    private static final String XML_EXTENSION = ".xml";
 
     @Rule
     public JenkinsRule jRule = new JenkinsRule();
@@ -91,12 +101,45 @@ public class AllureReportPublisherDescriptorTest {
     }
 
     @Test
+    @LocalData
+    public void legacyGlobalConfigLoadsWithoutPersistingQuickSetupMonitor() {
+        final AllureReportPublisherDescriptor descriptor = descriptor();
+        final Path configFile = jRule.jenkins.getRootDir().toPath()
+                .resolve("org.allurereport.jenkins.AllureReportPublisher.xml");
+
+        Allure.step("Verify global settings loaded from legacy XML at startup", () -> {
+            final String legacyXml = Files.readString(configFile);
+            Allure.attachment("Legacy global configuration", XML_CONTENT_TYPE, legacyXml,
+                    AttachmentOptions.withFileExtension(XML_EXTENSION));
+            assertThat(legacyXml).contains("<quickSetupLock/>");
+            assertThat(descriptor.getReportStorage()).isEqualTo(LOCAL_ON_CONTROLLER);
+            assertThat(descriptor.getProperties()).containsExactly(
+                    new PropertyConfig("allure.issues.tracker.pattern", "https://issues.example.test/%s")
+            );
+        });
+
+        Allure.step("Run Quick Setup using the monitor after loading legacy XML", () -> {
+            assertThat(descriptor.doQuickSetup().kind).isEqualTo(FormValidation.Kind.OK);
+            assertThat(descriptor.getCommandlineInstallations())
+                    .extracting(AllureCommandlineInstallation::getName).containsExactly(ALLURE);
+        });
+
+        Allure.step("Save global settings without the runtime monitor", () -> {
+            descriptor.save();
+            final String savedXml = Files.readString(configFile);
+            Allure.attachment("Saved global configuration", XML_CONTENT_TYPE, savedXml,
+                    AttachmentOptions.withFileExtension(XML_EXTENSION));
+            assertThat(savedXml).doesNotContain("quickSetupLock");
+        });
+    }
+
+    @Test
     public void quickSetupCreatesRecommendedUnifiedInstallation() {
         final FormValidation result = descriptor().doQuickSetup();
 
         assertThat(result.kind).isEqualTo(FormValidation.Kind.OK);
         assertThat(descriptor().getCommandlineInstallations()).singleElement().satisfies(installation -> {
-            assertThat(installation.getName()).isEqualTo("Allure");
+            assertThat(installation.getName()).isEqualTo(ALLURE);
             final InstallSourceProperty source = installation.getProperties().get(InstallSourceProperty.class);
             assertThat(source).isNotNull();
             assertThat(source.installers).singleElement()
