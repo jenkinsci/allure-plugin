@@ -60,6 +60,10 @@ public class AllureReportBuildActionIT {
     private static final String INDEX_FILE = "index.html";
     private static final String ALLURE_PATH = "allure/";
     private static final String HEADER_CACHE_CONTROL = "Cache-Control";
+    private static final String HEADER_LAST_MODIFIED = "Last-Modified";
+    private static final String FIRST_BUILD_CONTENT = "first build";
+    private static final String SECOND_BUILD_CONTENT = "second build";
+    private static final String HEADER_IF_MODIFIED_SINCE = "If-Modified-Since";
     private static final String HEADER_CONTENT_SECURITY_POLICY = "Content-Security-Policy";
     private static final String HEADER_CONTENT_DISPOSITION = "Content-Disposition";
     private static final String CONTENT_DISPOSITION_ATTACHMENT = "attachment";
@@ -176,6 +180,56 @@ public class AllureReportBuildActionIT {
         assertThat(response.getResponseHeaderValue(HEADER_CACHE_CONTROL))
                 .contains(CACHE_PRIVATE, CACHE_NO_CACHE)
                 .doesNotContain(CACHE_ONE_YEAR, CACHE_IMMUTABLE, CACHE_NO_STORE, CACHE_PUBLIC);
+    }
+
+    @Test
+    public void shouldServeLatestReportAtProjectUrlWhenBrowserRevalidates() throws Exception {
+        final FreeStyleBuild first = buildArchivedReportWithEntries(Map.of(
+                INDEX_ENTRY, EMPTY_INDEX_CONTENT,
+                ENCODED_ASSET_ENTRY, FIRST_BUILD_CONTENT
+        ), jRule, REPORT_DIR);
+        final FreeStyleProject project = first.getProject();
+        final URL projectAsset = new URL(jRule.getURL(), project.getUrl() + ALLURE_PATH + ENCODED_ASSET_PATH);
+        final JenkinsRule.WebClient webClient = jRule.createWebClient().withJavaScriptEnabled(false);
+
+        final WebResponse firstResponse = webClient.loadWebResponse(new WebRequest(projectAsset));
+        assertThat(firstResponse.getContentAsString()).isEqualTo(FIRST_BUILD_CONTENT);
+        final String lastModified = firstResponse.getResponseHeaderValue(HEADER_LAST_MODIFIED);
+        assertThat(lastModified).isNotBlank().doesNotContain("1969");
+
+        // HTTP dates have a resolution of one second.
+        while (System.currentTimeMillis() / 1000 <= first.getStartTimeInMillis() / 1000) {
+            Thread.sleep(50);
+        }
+        buildArchivedReportWithEntries(project, Map.of(
+                INDEX_ENTRY, EMPTY_INDEX_CONTENT,
+                ENCODED_ASSET_ENTRY, SECOND_BUILD_CONTENT
+        ), jRule, REPORT_DIR);
+
+        final WebRequest revalidation = new WebRequest(projectAsset);
+        revalidation.setAdditionalHeader(HEADER_IF_MODIFIED_SINCE, lastModified);
+        final WebResponse secondResponse = webClient.loadWebResponse(revalidation);
+
+        assertThat(secondResponse.getStatusCode()).isEqualTo(200);
+        assertThat(secondResponse.getContentAsString()).isEqualTo(SECOND_BUILD_CONTENT);
+    }
+
+    @Test
+    public void shouldAnswerNotModifiedWhenReportIsUnchanged() throws Exception {
+        final FreeStyleBuild build = buildArchivedReportWithEntries(Map.of(
+                INDEX_ENTRY, EMPTY_INDEX_CONTENT,
+                ENCODED_ASSET_ENTRY, ENCODED_ASSET_CONTENT
+        ), jRule, REPORT_DIR);
+        final URL projectAsset = new URL(jRule.getURL(),
+                build.getProject().getUrl() + ALLURE_PATH + ENCODED_ASSET_PATH);
+        final JenkinsRule.WebClient webClient = jRule.createWebClient().withJavaScriptEnabled(false);
+        final String lastModified = webClient.loadWebResponse(new WebRequest(projectAsset))
+                .getResponseHeaderValue(HEADER_LAST_MODIFIED);
+
+        final WebRequest revalidation = new WebRequest(projectAsset);
+        revalidation.setAdditionalHeader(HEADER_IF_MODIFIED_SINCE, lastModified);
+
+        assertThat(webClient.loadWebResponse(revalidation).getStatusCode()).isEqualTo(304);
     }
 
     @Test

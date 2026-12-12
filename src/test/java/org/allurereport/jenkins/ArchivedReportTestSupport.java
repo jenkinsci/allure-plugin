@@ -56,7 +56,13 @@ final class ArchivedReportTestSupport {
     static FreeStyleBuild buildArchivedReportWithEntries(final Map<String, String> entries,
                                                          final JenkinsRule jRule,
                                                          final String reportPath) throws Exception {
-        final FreeStyleProject project = jRule.createFreeStyleProject();
+        return buildArchivedReportWithEntries(jRule.createFreeStyleProject(), entries, jRule, reportPath);
+    }
+
+    static FreeStyleBuild buildArchivedReportWithEntries(final FreeStyleProject project,
+                                                         final Map<String, String> entries,
+                                                         final JenkinsRule jRule,
+                                                         final String reportPath) throws Exception {
         final FreeStyleBuild build = jRule.buildAndAssertSuccess(project);
 
         writeArchive(build, entries);

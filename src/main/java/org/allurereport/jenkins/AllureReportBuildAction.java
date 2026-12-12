@@ -319,7 +319,7 @@ public class AllureReportBuildAction implements BuildBadgeAction, RunAction2, Si
             final FilePath index = reportDirectoryUnderBuild.child(INDEX_HTML);
             if (index.exists()) {
                 try (InputStream inputStream = index.read()) {
-                    response.serveFile(request, inputStream, -1L, -1L, -1L, INDEX_HTML);
+                    response.serveFile(request, inputStream, run.getStartTimeInMillis(), -1L, -1L, INDEX_HTML);
                 }
                 return;
             }
@@ -329,7 +329,7 @@ public class AllureReportBuildAction implements BuildBadgeAction, RunAction2, Si
             if (source.exists()) {
                 final String entryName = reportDirName + SLASH + INDEX_HTML;
                 try (InputStream inputStream = source.openEntry(entryName)) {
-                    response.serveFile(request, inputStream, -1L, -1L, -1L, INDEX_HTML);
+                    response.serveFile(request, inputStream, run.getStartTimeInMillis(), -1L, -1L, INDEX_HTML);
                     return;
                 } catch (NoSuchElementException ignored) {
                     LOGGER.log(Level.WARNING, "Entry not found in archive, fall through to 404");
@@ -391,8 +391,12 @@ public class AllureReportBuildAction implements BuildBadgeAction, RunAction2, Si
      * reports need plugin-specific headers, including the relaxed CSP required
      * by embedded report assets such as Playwright traces, and the same route
      * must stay consistent with the archive-backed report browser.
+     *
+     * <p>Files are served with the start time of their build as {@code Last-Modified}. The project URL serves the
+     * report of the latest build, so each build needs its own time: with -1, Stapler sends 31 December 1969 and
+     * answers every conditional request with 304, and browsers keep showing an older build's report.
      */
-    private static final class DirectoryReportBrowser implements HttpResponse {
+    private final class DirectoryReportBrowser implements HttpResponse {
 
         private final FilePath baseDirectory;
 
@@ -504,7 +508,7 @@ public class AllureReportBuildAction implements BuildBadgeAction, RunAction2, Si
             }
             try (InputStream in = inputStream) {
                 setReportFileHeaders(response, servedFile.relativePath);
-                response.serveFile(request, in, -1L, -1L, -1L, servedFile.file.getName());
+                response.serveFile(request, in, run.getStartTimeInMillis(), -1L, -1L, servedFile.file.getName());
             }
         }
 
@@ -525,9 +529,10 @@ public class AllureReportBuildAction implements BuildBadgeAction, RunAction2, Si
 
     /**
      * Browser that serves report files from an {@link AllureReportArchiveSource}
-     * (local zip or remote artifact storage).
+     * (local zip or remote artifact storage), with the start time of their build
+     * as {@code Last-Modified}, like {@link DirectoryReportBrowser}.
      */
-    private static final class ArchiveReportBrowser implements HttpResponse {
+    private final class ArchiveReportBrowser implements HttpResponse {
 
         private final AllureReportArchiveSource source;
         private final String reportPath;
@@ -608,7 +613,7 @@ public class AllureReportBuildAction implements BuildBadgeAction, RunAction2, Si
             final String entryPath = reportPath + path;
             try (InputStream is = sourceToRead.openEntry(entryPath)) {
                 setReportFileHeaders(rsp, path);
-                rsp.serveFile(req, is, -1L, -1L, -1L, fileName(path));
+                rsp.serveFile(req, is, run.getStartTimeInMillis(), -1L, -1L, fileName(path));
                 return true;
             } catch (NoSuchElementException ignored) {
                 return false;
