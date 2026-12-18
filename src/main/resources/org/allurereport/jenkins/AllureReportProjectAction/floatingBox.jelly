@@ -1,8 +1,13 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:local="local">
-    <j:if test="${action.canBuildGraph}">
-        <j:set var="a" value="${action.lastAllureBuildAction}" />
-        <img lazymap="${a.buildNumber}/${a.urlName}/graphMap" src="${a.buildNumber}/${a.urlName}/graph"
-        alt="Allure results trend"/>
+    <!-- the new job page has no trend if the new build page is on, which links to the report of a build -->
+    <l:userExperimentalFlag var="newJobPage" flagClassName="jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag" />
+    <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag" />
+    <j:if test="${!(newJobPage and newBuildPage)}">
+        <j:if test="${action.canBuildGraph}">
+            <j:set var="a" value="${action.lastAllureBuildAction}" />
+            <img lazymap="${a.buildNumber}/${a.urlName}/graphMap" src="${a.buildNumber}/${a.urlName}/graph"
+            alt="Allure results trend"/>
+        </j:if>
     </j:if>
 </j:jelly>
