@@ -56,7 +56,7 @@
     <allure2.recommended.version>2.46.2</allure2.recommended.version>
     <allure2.recommended.sha256>43da085ce226c239c886d2818e4eec7be2a9a09ac0f3f42a6b092cdb27be696e</allure2.recommended.sha256>
     <allure3.recommended.version>3.33.0</allure3.recommended.version>
-    <allure3.node.version>26.14.0</allure3.node.version>
+    <allure3.node.version>26.15.1</allure3.node.version>
     <allure3.npm.version>11.21.3</allure3.npm.version>
     <commons-compress.version>1.28.0</commons-compress.version>
     <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
