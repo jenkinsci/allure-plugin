@@ -87,6 +87,9 @@ class JenkinsCompatibilitySmokeTest {
 
     private static final List<String> SCENARIO_PLUGINS_WITH_MATRIX = List.of(
             "matrix-project:917.v22eda_817646e",
+            // Metrics Aggregation needs this version. Matrix Project needs an older one, and jenkins-plugin-cli would
+            // otherwise resolve the dependencies of that older version, which are too old for this one.
+            "junit:1458.v38661c0638e2",
             "workflow-basic-steps:1098.v808b_fd7f8cf4",
             "workflow-cps:4395.v738456a_5da_6b_",
             "workflow-durable-task-step:1479.v56e587f413a_7",
