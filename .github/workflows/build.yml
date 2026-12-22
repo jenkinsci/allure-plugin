@@ -21,10 +21,10 @@ jobs:
       matrix:
         include:
         - os: ubuntu-latest
-          environment: ubuntu-jdk-17
+          environment: ubuntu-jdk-21
           maven_command: ./mvnw
         - os: windows-latest
-          environment: windows-jdk-17
+          environment: windows-jdk-21
           maven_command: .\mvnw.cmd
     env:
       ALLURE_DUMP_NAME: allure-results-build-${{ matrix.environment }}
@@ -36,7 +36,7 @@ jobs:
     - uses: actions/setup-java@v6
       with:
         distribution: temurin
-        java-version: 17
+        java-version: 21
         cache: 'maven'
     - uses: actions/setup-node@v7
       with:

@@ -86,20 +86,31 @@ class JenkinsCompatibilitySmokeTest {
     private static final long POLL_DELAY_MS = 5_000L;
 
     private static final List<String> SCENARIO_PLUGINS_WITH_MATRIX = List.of(
-            "matrix-project:905.vcc6831e8760a_",
+            "matrix-project:917.v22eda_817646e",
+            // Metrics Aggregation needs this version. Matrix Project needs an older one, and jenkins-plugin-cli would
+            // otherwise resolve the dependencies of that older version, which are too old for this one.
+            "junit:1458.v38661c0638e2",
             "workflow-basic-steps:1098.v808b_fd7f8cf4",
-            "workflow-cps:4370.v49a_6937566b_6",
+            "workflow-cps:4395.v738456a_5da_6b_",
             "workflow-durable-task-step:1479.v56e587f413a_7",
             "workflow-job:1571.1580.v18e46842c125",
-            "workflow-step-api:724.v538c2362b_dfb_",
-            "script-security:1412.v7737b_3405f86",
+            "workflow-step-api:730.vdc9cb_b_1ea_43a_",
+            "script-security:1436.1438.v3dc5ef7d16f2",
+            "structs:362.va_b_695ef4fdf9"
+    );
+
+    // Metrics Aggregation brings these in through junit, at versions older than the optional dependencies of Allure
+    // need, and Jenkins doesn't load a plugin whose optional dependency is older than it needs.
+    private static final List<String> SCENARIO_PLUGINS_WITHOUT_MATRIX = List.of(
+            "workflow-step-api:730.vdc9cb_b_1ea_43a_",
+            "script-security:1436.1438.v3dc5ef7d16f2",
             "structs:362.va_b_695ef4fdf9"
     );
 
     private static final TestHarness TEST_HARNESS =
             createTestHarness(WITH_MATRIX_PROFILE, SCENARIO_PLUGINS_WITH_MATRIX);
     private static final TestHarness WITHOUT_MATRIX_TEST_HARNESS =
-            createTestHarness(WITHOUT_MATRIX_PROFILE, List.of());
+            createTestHarness(WITHOUT_MATRIX_PROFILE, SCENARIO_PLUGINS_WITHOUT_MATRIX);
 
     @Container
     private static final GenericContainer<?> JENKINS = TEST_HARNESS.createContainer();
@@ -991,7 +1002,7 @@ class JenkinsCompatibilitySmokeTest {
 
         private static Configuration fromSystemProperties() {
             final Path rootDir = Path.of(System.getProperty("compat.rootDir", ".")).toAbsolutePath().normalize();
-            final String requestedVersion = System.getProperty("compat.version", "2.541.3").trim();
+            final String requestedVersion = System.getProperty("compat.version", "2.555.3").trim();
             final String normalizedImageTag = normalizeJenkinsImageTag(requestedVersion);
             final Path artifactRoot = Path.of(System.getProperty(
                     "compat.artifactRoot",
@@ -1010,7 +1021,7 @@ class JenkinsCompatibilitySmokeTest {
                     || requestedVersion.contains("alpine")) {
                 return requestedVersion;
             }
-            return requestedVersion + "-lts-jdk17";
+            return requestedVersion + "-lts-jdk21";
         }
     }
 

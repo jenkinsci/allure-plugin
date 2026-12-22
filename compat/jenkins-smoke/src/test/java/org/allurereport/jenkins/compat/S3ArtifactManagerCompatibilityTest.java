@@ -72,7 +72,7 @@ class S3ArtifactManagerCompatibilityTest {
     private static final Pattern URL_QUERY_PATTERN = Pattern.compile("(https?://[^\\s?]+)\\?[^\\s]+", Pattern.CASE_INSENSITIVE);
 
     private static final String ISSUE_URL = "https://github.com/jenkinsci/allure-plugin/issues/454";
-    private static final String ARTIFACT_MANAGER_S3_VERSION = "962.v15f7000205fa_";
+    private static final String ARTIFACT_MANAGER_S3_VERSION = "1002.v005e958510dd";
     private static final String SILO_IMAGE = "pgsty/silo:RELEASE.2026-11-12T00-00-00Z";
     private static final String TOXIPROXY_IMAGE = "ghcr.io/shopify/toxiproxy:2.5.0";
     private static final String PLUGIN_FILE_IN_IMAGE = "allure-jenkins-plugin.jpi";
@@ -104,8 +104,8 @@ class S3ArtifactManagerCompatibilityTest {
     private static final long POLL_DELAY_MILLIS = 2_000L;
 
     private static final List<String> SCENARIO_PLUGINS = List.of(
-            "workflow-step-api:724.v538c2362b_dfb_",
-            "script-security:1412.v7737b_3405f86",
+            "workflow-step-api:730.vdc9cb_b_1ea_43a_",
+            "script-security:1436.1438.v3dc5ef7d16f2",
             "structs:362.va_b_695ef4fdf9",
             "artifact-manager-s3:" + ARTIFACT_MANAGER_S3_VERSION
     );
@@ -772,7 +772,7 @@ class S3ArtifactManagerCompatibilityTest {
             final Path rootDir = Path.of(System.getProperty("compat.rootDir", "."))
                     .toAbsolutePath()
                     .normalize();
-            final String requestedVersion = System.getProperty("compat.version", "2.541.3").trim();
+            final String requestedVersion = System.getProperty("compat.version", "2.555.3").trim();
             final String normalizedImageTag = normalizeJenkinsImageTag(requestedVersion);
             final Path artifactRoot = Path.of(System.getProperty(
                     "compat.artifactRoot",
@@ -792,7 +792,7 @@ class S3ArtifactManagerCompatibilityTest {
                     || requestedVersion.contains("alpine")) {
                 return requestedVersion;
             }
-            return requestedVersion + "-lts-jdk17";
+            return requestedVersion + "-lts-jdk21";
         }
     }
 
