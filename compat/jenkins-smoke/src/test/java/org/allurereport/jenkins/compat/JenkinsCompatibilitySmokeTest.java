@@ -99,10 +99,18 @@ class JenkinsCompatibilitySmokeTest {
             "structs:362.va_b_695ef4fdf9"
     );
 
+    // Metrics Aggregation brings these in through junit, at versions older than the optional dependencies of Allure
+    // need, and Jenkins doesn't load a plugin whose optional dependency is older than it needs.
+    private static final List<String> SCENARIO_PLUGINS_WITHOUT_MATRIX = List.of(
+            "workflow-step-api:730.vdc9cb_b_1ea_43a_",
+            "script-security:1436.1438.v3dc5ef7d16f2",
+            "structs:362.va_b_695ef4fdf9"
+    );
+
     private static final TestHarness TEST_HARNESS =
             createTestHarness(WITH_MATRIX_PROFILE, SCENARIO_PLUGINS_WITH_MATRIX);
     private static final TestHarness WITHOUT_MATRIX_TEST_HARNESS =
-            createTestHarness(WITHOUT_MATRIX_PROFILE, List.of());
+            createTestHarness(WITHOUT_MATRIX_PROFILE, SCENARIO_PLUGINS_WITHOUT_MATRIX);
 
     @Container
     private static final GenericContainer<?> JENKINS = TEST_HARNESS.createContainer();
