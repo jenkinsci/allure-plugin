@@ -27,7 +27,7 @@ Shared diagnostics are stored as global attachments: the Jenkins controller log,
 Pull requests run the suite against Jenkins `2.555.3` when plugin, build, workflow, or compatibility-harness files change. A newer commit on the same pull request cancels the superseded run. Use the manual workflow input to test an additional Jenkins version or exact Docker tag.
 
 The S3 latency scenario runs as a separate job against Jenkins `2.555.3` and
-`artifact-manager-s3:962.v15f7000205fa_`. It creates a 64 MiB incompressible
+`artifact-manager-s3:1002.v005e958510dd`. It creates a 64 MiB incompressible
 report attachment in Silo, verifies that the report ZIP is remote and that
 `index.html` follows more than 50 MiB of data, then constrains downstream S3
 traffic to 1024 KiB/s with 150 ms latency. The first uncached index response must

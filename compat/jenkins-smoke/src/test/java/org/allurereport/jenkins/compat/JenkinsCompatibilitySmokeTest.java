@@ -86,13 +86,13 @@ class JenkinsCompatibilitySmokeTest {
     private static final long POLL_DELAY_MS = 5_000L;
 
     private static final List<String> SCENARIO_PLUGINS_WITH_MATRIX = List.of(
-            "matrix-project:905.vcc6831e8760a_",
+            "matrix-project:917.v22eda_817646e",
             "workflow-basic-steps:1098.v808b_fd7f8cf4",
-            "workflow-cps:4370.v49a_6937566b_6",
+            "workflow-cps:4395.v738456a_5da_6b_",
             "workflow-durable-task-step:1479.v56e587f413a_7",
             "workflow-job:1571.1580.v18e46842c125",
-            "workflow-step-api:724.v538c2362b_dfb_",
-            "script-security:1412.v7737b_3405f86",
+            "workflow-step-api:730.vdc9cb_b_1ea_43a_",
+            "script-security:1436.1438.v3dc5ef7d16f2",
             "structs:362.va_b_695ef4fdf9"
     );
 
