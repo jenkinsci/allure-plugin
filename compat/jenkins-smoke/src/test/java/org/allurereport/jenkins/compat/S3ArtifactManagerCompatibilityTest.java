@@ -772,7 +772,7 @@ class S3ArtifactManagerCompatibilityTest {
             final Path rootDir = Path.of(System.getProperty("compat.rootDir", "."))
                     .toAbsolutePath()
                     .normalize();
-            final String requestedVersion = System.getProperty("compat.version", "2.541.3").trim();
+            final String requestedVersion = System.getProperty("compat.version", "2.555.3").trim();
             final String normalizedImageTag = normalizeJenkinsImageTag(requestedVersion);
             final Path artifactRoot = Path.of(System.getProperty(
                     "compat.artifactRoot",
@@ -792,7 +792,7 @@ class S3ArtifactManagerCompatibilityTest {
                     || requestedVersion.contains("alpine")) {
                 return requestedVersion;
             }
-            return requestedVersion + "-lts-jdk17";
+            return requestedVersion + "-lts-jdk21";
         }
     }
 
