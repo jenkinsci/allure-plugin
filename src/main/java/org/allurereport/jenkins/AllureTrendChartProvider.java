@@ -22,10 +22,10 @@ import edu.hm.hafner.echarts.LineSeries;
 import edu.hm.hafner.echarts.LinesChartModel;
 import edu.hm.hafner.echarts.LinesDataSet;
 import edu.hm.hafner.echarts.SeriesBuilder;
+import hudson.Extension;
 import hudson.model.Run;
 import io.jenkins.plugins.metrics.model.TrendChartDefinition;
 import io.jenkins.plugins.metrics.model.TrendChartProvider;
-import org.jenkinsci.plugins.variant.OptionalExtension;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -41,7 +41,7 @@ import java.util.stream.Stream;
  * build, for the trend dashboard of the Metrics Aggregation plugin. The chart shows the same values as the trend on the
  * classic job page and links to the Allure report of the build. The values of a build are read from its summary.
  */
-@OptionalExtension(requirePlugins = "metrics-aggregation", ordinal = -10)
+@Extension(ordinal = -10)
 public final class AllureTrendChartProvider extends TrendChartProvider {
 
     static final String ID = "allure";
